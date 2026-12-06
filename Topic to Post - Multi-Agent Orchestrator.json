@@ -1,0 +1,332 @@
+{
+  "name": "Topic to Post - Simple Multi-Agent Orchestrator",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "61d6c7c1-3f07-4a71-b2bc-27f59fb66733",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        48,
+        448
+      ],
+      "webhookId": "25a9ef72-7ece-42f6-8135-777b0d369dbd"
+    },
+    {
+      "parameters": {
+        "content": "## Topic -> Post (3 agents)\nChat -> Orchestrator -> Research_Agent (Wikipedia, free, no key) -> Writer_Agent -> post in chat.\n\nSetup: attach a Google Gemini credential to the 3 model nodes. Then chat a topic, e.g. *UPI in India*.",
+        "height": 200,
+        "width": 420,
+        "color": 4
+      },
+      "id": "06e77c25-52d2-4b70-b8dd-8e1602e73f6f",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        208,
+        544
+      ],
+      "id": "dffdeef0-3fdf-4015-82c9-190bf24130dc",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        752
+      ],
+      "id": "64079d46-d50d-4c0d-8832-472e8f7ec8b0",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        592,
+        752
+      ],
+      "id": "e7228065-7be2-41ed-8ff5-cda276a4cca7",
+      "name": "Wikipedia1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        784,
+        800
+      ],
+      "id": "3382979b-c080-4d24-aaf6-4324dd565009",
+      "name": "OpenAI Chat Model4",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        976,
+        800
+      ],
+      "id": "6af382fe-04aa-4e8a-8cc8-96d8e943a2d1",
+      "name": "Send a message in Gmail",
+      "webhookId": "c18adb73-5d91-4cc3-90a3-766e4c9b3a25",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7njbQEmm1HNcdceg",
+          "name": "Aravind Bharathy GMail"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "text": "={{ $fromAI('Topic_and_bullets', 'The topic plus the 5 fact bullets from Research_Agent, unchanged', 'string') }}\n{{ $fromAI('EMail', 'The email id from Orchestrator agent, unchanged', 'string') }}",
+        "options": {
+          "systemMessage": "You are a Writer Agent. You get a topic and 5 fact bullets.\nWrite a Lenny newsletter styled newsletter in HTML  that is beautiful in formatting of about 1000 words: a catchy first line, 2-3 short paragraphs, and one closing question.\nUse only the given facts. Do not add hashtags or emojis. Return only the post. Send it on GMail using the tool by sending the to address to aravindbharathykk@gmail.com, and you fill the Subject and Message. "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        816,
+        576
+      ],
+      "id": "c3941537-7720-4bfb-b044-ebce37fdde2f",
+      "name": "Writer Agent"
+    },
+    {
+      "parameters": {
+        "text": "={{ $fromAI('Topic', 'The topic from Orchestrator, unchanged', 'string') }}",
+        "options": {
+          "systemMessage": "You are a Research Agent. Use the Wikipedia tool to look up the topic.\nReturn exactly 5 short bullets (max 20 words each) with the most important facts.\nUse only facts from Wikipedia. If nothing is found, say \"No results\"."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        432,
+        544
+      ],
+      "id": "55525007-e45c-4673-aaaf-b2e8f9a7782c",
+      "name": "Research_Agent"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "d2513e5e-68f3-4a15-9507-b3b991e9057e",
+        "responseMode": "lastNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        32,
+        272
+      ],
+      "id": "7223e8c9-161e-4c60-bb03-39c80e59acf2",
+      "name": "Webhook",
+      "webhookId": "d2513e5e-68f3-4a15-9507-b3b991e9057e"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput || $json.body }}",
+        "options": {
+          "systemMessage": "You are an Orchestrator. The user gives you a topic.\nDo these steps in order:\n1. Call Research_Agent with the topic.\n2. Call Writer_Agent with the topic and the exact bullets Research_Agent returned.\n3. Reply to the user with only the post Writer_Agent wrote.\nNever write the post or do research yourself. If the topic is unclear, ask one short question instead."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        272,
+        336
+      ],
+      "id": "6c08ad06-c0df-4920-9dbc-402068b70d9d",
+      "name": "Orchestrator agent"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "Orchestrator agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Orchestrator agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Research_Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research_Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Writer Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "Writer Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Writer Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Orchestrator agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research_Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Orchestrator agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Orchestrator agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d601766c-b760-4789-ae22-40d40fa706cd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e7dfeabeb853ec38e16f44496eb39129efb80f2f272d3f46348c822114fa20c4"
+  },
+  "nodeGroups": [],
+  "id": "XbdgdEwxuZg9AJ0p",
+  "tags": []
+}
